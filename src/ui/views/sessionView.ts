@@ -5,8 +5,8 @@ import type {
   MessageDetail,
   SessionDetail,
 } from '../../shared/types.js';
-import { esc, fmtCost, fmtNum, fmtTime } from '../format.js';
-import { t } from '../i18n.js';
+import { esc, fmtCost, fmtDuration, fmtNum, fmtTime } from '../format.js';
+import { t, type I18nStrings } from '../i18n.js';
 
 export interface SessionOption {
   sessionId: string;
@@ -101,15 +101,20 @@ function resolveDisplayMetrics(
   };
 }
 
-function renderKvGrid(
-  sum: SessionDetail['summary'],
-  m: DisplayMetrics,
-  ctx: SessionViewContext
-): string {
-  const { lang } = ctx;
-  const s = t(lang);
+function kvCell(label: string, valHtml: string): string {
   return `
-    <div class="kv-grid">
+      <div class="kv-cell">
+        <span class="kv-cell-label">${esc(label)}</span>
+        <span class="kv-cell-val">${valHtml}</span>
+      </div>`;
+}
+
+function renderSessionIdCell(
+  sum: SessionDetail['summary'],
+  ctx: SessionViewContext,
+  s: I18nStrings
+): string {
+  return `
       <div class="kv-cell">
         <span class="kv-cell-label">${esc(s.sessionLabel)}</span>
         <span id="btn-copy-id" class="kv-cell-val mono clickable" role="button" tabindex="0" title="${esc(
@@ -117,88 +122,81 @@ function renderKvGrid(
         )}">${esc(
           sum.sessionId
         )}${ctx.copiedFlag ? ` (${esc(s.copied)})` : ''}</span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.totalMessages)}</span>
-        <span class="kv-cell-val">${fmtNum(m.totalMsgs, lang)}</span>
-      </div>
+      </div>`;
+}
 
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.provider)}</span>
-        <span class="kv-cell-val">${esc(m.provider)}</span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.model)}</span>
-        <span class="kv-cell-val">${esc(m.model)}</span>
-      </div>
+function renderTotalCostCell(
+  m: DisplayMetrics,
+  lang: Language,
+  s: I18nStrings
+): string {
+  const fallbackBadge = m.pricingFallback
+    ? `<span class="pricing-fallback">(${esc(s.defaultPricing)})</span>`
+    : '';
+  return kvCell(s.totalCostLabel, `${esc(fmtCost(m.cost, lang))}${fallbackBadge}`);
+}
 
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.contextWindow)}</span>
-        <span class="kv-cell-val">${fmtNum(m.contextLimit, lang)}</span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.totalTokens)}</span>
-        <span class="kv-cell-val">${fmtNum(m.totalTokens, lang)}</span>
-      </div>
+function renderKvGrid(
+  sum: SessionDetail['summary'],
+  m: DisplayMetrics,
+  ctx: SessionViewContext,
+  isOrchestratorTotal: boolean
+): string {
+  const { lang } = ctx;
+  const s = t(lang);
 
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.usagePercent)}</span>
-        <span class="kv-cell-val">${m.contextPercent.toFixed(
-          1
-        )}%<span class="kv-sub-muted">(${fmtNum(
-          m.contextUsed,
-          lang
-        )})</span></span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.inputTokens)}</span>
-        <span class="kv-cell-val">${fmtNum(m.inputTokens, lang)}</span>
-      </div>
+  const sessionIdCell = renderSessionIdCell(sum, ctx, s);
+  const messagesCell = kvCell(s.totalMessages, fmtNum(m.totalMsgs, lang));
+  const totalTokensCell = kvCell(s.totalTokens, fmtNum(m.totalTokens, lang));
+  const totalCostCell = renderTotalCostCell(m, lang, s);
+  const userMessagesCell = kvCell(s.userMessagesLabel, fmtNum(sum.userMessages, lang));
+  const assistantMessagesCell = kvCell(s.assistantMessagesLabel, fmtNum(m.assistantMsgs, lang));
+  const createdCell = kvCell(s.createdSessionLabel, esc(fmtTime(sum.createdAt, lang)));
+  const lastActiveCell = kvCell(s.lastActiveLabel, esc(fmtTime(sum.lastActiveAt, lang)));
 
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.outputTokens)}</span>
-        <span class="kv-cell-val">${fmtNum(m.outputTokens, lang)}</span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.reasoningTokens)}</span>
-        <span class="kv-cell-val">~${fmtNum(m.reasoningTokens, lang)}</span>
-      </div>
+  const cells = isOrchestratorTotal
+    ? [
+        sessionIdCell,
+        messagesCell,
+        totalTokensCell,
+        totalCostCell,
+        kvCell(
+          s.totalCacheRateLabel,
+          `${m.cacheHit.toFixed(1)}%<span class="kv-sub-muted">(${fmtNum(m.cacheRead, lang)})</span>`
+        ),
+        kvCell(s.durationLabel, esc(fmtDuration(sum.createdAt, sum.lastActiveAt))),
+        userMessagesCell,
+        assistantMessagesCell,
+        createdCell,
+        lastActiveCell,
+      ]
+    : [
+        sessionIdCell,
+        messagesCell,
+        kvCell(s.provider, esc(m.provider)),
+        kvCell(s.model, esc(m.model)),
+        kvCell(s.contextWindow, fmtNum(m.contextLimit, lang)),
+        totalTokensCell,
+        kvCell(
+          s.usagePercent,
+          `${m.contextPercent.toFixed(1)}%<span class="kv-sub-muted">(${fmtNum(m.contextUsed, lang)})</span>`
+        ),
+        kvCell(s.inputTokens, fmtNum(m.inputTokens, lang)),
+        kvCell(s.outputTokens, fmtNum(m.outputTokens, lang)),
+        kvCell(s.reasoningTokens, `~${fmtNum(m.reasoningTokens, lang)}`),
+        kvCell(
+          s.cacheReadLabel,
+          `${fmtNum(m.cacheRead, lang)}<span class="kv-sub-muted">(${m.cacheHit.toFixed(1)}%)</span>`
+        ),
+        userMessagesCell,
+        assistantMessagesCell,
+        totalCostCell,
+        createdCell,
+        lastActiveCell,
+      ];
 
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.cacheReadLabel)}</span>
-        <span class="kv-cell-val">${fmtNum(
-          m.cacheRead,
-          lang
-        )}<span class="kv-sub-muted">(${m.cacheHit.toFixed(
-          1
-        )}%)</span></span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.userMessagesLabel)}</span>
-        <span class="kv-cell-val">${fmtNum(sum.userMessages, lang)}</span>
-      </div>
-
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.assistantMessagesLabel)}</span>
-        <span class="kv-cell-val">${fmtNum(m.assistantMsgs, lang)}</span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.totalCostLabel)}</span>
-        <span class="kv-cell-val">${esc(fmtCost(m.cost, lang))}${
-          m.pricingFallback
-            ? `<span class="pricing-fallback">(${esc(s.defaultPricing)})</span>`
-            : ''
-        }</span>
-      </div>
-
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.createdSessionLabel)}</span>
-        <span class="kv-cell-val">${esc(fmtTime(sum.createdAt, lang))}</span>
-      </div>
-      <div class="kv-cell">
-        <span class="kv-cell-label">${esc(s.lastActiveLabel)}</span>
-        <span class="kv-cell-val">${esc(fmtTime(sum.lastActiveAt, lang))}</span>
-      </div>
+  return `
+    <div class="kv-grid">${cells.join('')}
     </div>
   `;
 }
@@ -304,6 +302,7 @@ export function renderSessionDetailView(
       : undefined;
 
   const metrics = resolveDisplayMetrics(sum, activeMb);
+  const isOrchestratorTotal = sum.isOrchestrator && !activeMb;
 
   const visibleMsgs = detail.messages.filter((m: CompactMessage) => {
     if (!ctx.showAllSteps && m.role !== 'user' && m.role !== 'assistant') {
@@ -349,9 +348,11 @@ export function renderSessionDetailView(
         : ''
     }
 
-    ${renderKvGrid(sum, metrics, ctx)}
+    ${renderKvGrid(sum, metrics, ctx, isOrchestratorTotal)}
 
-    <div class="ref-note">${esc(s.noteConfiguredEst)}</div>
+    <div class="ref-note">${esc(
+      isOrchestratorTotal ? s.noteOrchestratorTotal : s.noteConfiguredEst
+    )}</div>
     ${
       metrics.pricingFallback
         ? `<div class="ref-note pricing-fallback-note">${esc(

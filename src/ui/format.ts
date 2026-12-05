@@ -43,3 +43,32 @@ export function fmtTime(iso: string | undefined, lang: Language): string {
     return iso;
   }
 }
+
+export function fmtDuration(
+  startIso: string | undefined,
+  endIso: string | undefined
+): string {
+  if (!startIso || !endIso) return '-';
+  const startMs = new Date(startIso).getTime();
+  const endMs = new Date(endIso).getTime();
+  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs < startMs) {
+    return '-';
+  }
+  const totalSec = Math.floor((endMs - startMs) / 1000);
+  if (totalSec < 60) {
+    return `${totalSec}s`;
+  }
+  if (totalSec < 3600) {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+  }
+  if (totalSec < 86400) {
+    const hours = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+  }
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+}

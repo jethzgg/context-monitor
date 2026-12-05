@@ -78,6 +78,9 @@ export interface I18nStrings {
   invalidSettingsInput: string;
   languageLabel: string;
   detailLoadFailed: string;
+  durationLabel: string;
+  totalCacheRateLabel: string;
+  noteOrchestratorTotal: string;
 }
 
 const VI: I18nStrings = {
@@ -159,6 +162,10 @@ const VI: I18nStrings = {
     'Giá trị cài đặt không hợp lệ (chu kỳ 1–3600s, giới hạn ngữ cảnh > 0, giá >= 0).',
   languageLabel: 'Ngôn ngữ',
   detailLoadFailed: 'Không thể tải đầy đủ nội dung (đang hiển thị bản tóm tắt).',
+  durationLabel: 'Thời gian chạy',
+  totalCacheRateLabel: 'Tỷ lệ cache tổng',
+  noteOrchestratorTotal:
+    '* Chi phí tính theo cấu hình; tỷ lệ cache tính từ tổng cache đọc trên tổng input + cache.',
 };
 
 const EN: I18nStrings = {
@@ -240,6 +247,10 @@ const EN: I18nStrings = {
     'Invalid settings input (interval 1–3600s, context limit > 0, prices >= 0).',
   languageLabel: 'Language',
   detailLoadFailed: 'Could not load full message (showing preview).',
+  durationLabel: 'Duration',
+  totalCacheRateLabel: 'Total Cache Rate',
+  noteOrchestratorTotal:
+    '* Cost uses configured rules; cache rate is computed from total cache read over total input + cache.',
 };
 
 export function t(lang: Language): I18nStrings {

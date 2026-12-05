@@ -14,7 +14,7 @@ import {
   resetSessionViewState,
   syncSettingsFromPoll,
 } from '../src/ui/controller.js';
-import { esc, fmtCost, fmtNum, fmtTime } from '../src/ui/format.js';
+import { esc, fmtCost, fmtDuration, fmtNum, fmtTime } from '../src/ui/format.js';
 import {
   renderSessionDetailView,
   type SessionViewContext,
@@ -46,6 +46,19 @@ describe('UI format helpers', () => {
     expect(fmtNum(undefined)).toBe('0');
     expect(fmtTime(undefined, 'en')).toBe('-');
     expect(fmtTime('not-a-date', 'en')).toBe('not-a-date');
+  });
+
+  it('formats durations across seconds, minutes, hours, days, and invalid inputs', () => {
+    expect(fmtDuration(undefined, '2026-12-03T10:00:00Z')).toBe('-');
+    expect(fmtDuration('2026-12-03T10:00:00Z', undefined)).toBe('-');
+    expect(fmtDuration('bad', '2026-12-03T10:00:00Z')).toBe('-');
+    expect(fmtDuration('2026-12-03T10:05:00Z', '2026-12-03T10:00:00Z')).toBe('-');
+    expect(fmtDuration('2026-12-03T10:00:00Z', '2026-12-03T10:00:00Z')).toBe('0s');
+    expect(fmtDuration('2026-12-03T10:00:00Z', '2026-12-03T10:00:45Z')).toBe('45s');
+    expect(fmtDuration('2026-12-03T10:00:00Z', '2026-12-03T10:05:00Z')).toBe('5m');
+    expect(fmtDuration('2026-12-03T10:00:00Z', '2026-12-03T10:05:12Z')).toBe('5m 12s');
+    expect(fmtDuration('2026-12-03T10:00:00Z', '2026-12-03T11:02:00Z')).toBe('1h 2m');
+    expect(fmtDuration('2026-12-03T10:00:00Z', '2026-12-04T12:00:00Z')).toBe('1d 2h');
   });
 });
 
@@ -333,6 +346,134 @@ describe('Session & Stats views', () => {
         selectedModelFilter: 'claude-sonnet-4',
       })
     ).not.toContain('class="pricing-fallback"');
+  });
+
+  it('restricts orchestrator "All" tab to session and aggregate fields while keeping full grid for single-model and model tabs', () => {
+    const baseSummary: SessionDetail['summary'] = {
+      sessionId: 'sess-orch',
+      title: 'Orchestrator Run',
+      model: 'claude-sonnet-4',
+      provider: 'Anthropic',
+      createdAt: '2026-12-03T10:00:00Z',
+      lastActiveAt: '2026-12-03T10:05:00Z',
+      totalTokens: 4500,
+      inputTokens: 1000,
+      outputTokens: 500,
+      cacheReadTokens: 3000,
+      cacheHitRate: 75.0,
+      contextUsedTokens: 4000,
+      userMessages: 1,
+      assistantMessages: 2,
+      toolCalls: 0,
+      stepCount: 3,
+      contextLimit: 1_000_000,
+      contextPercent: 0.4,
+      reasoningTokensEst: 120,
+      pricingFallback: false,
+      estimatedCostUsd: 0.01,
+      isOrchestrator: true,
+      modelSwitches: 1,
+      modelBreakdown: [
+        {
+          model: 'gemini-4-neon',
+          provider: 'Google',
+          turns: 1,
+          inputTokens: 1000,
+          outputTokens: 200,
+          cacheReadTokens: 3000,
+          totalTokens: 4200,
+          cacheHitRate: 75.0,
+          reasoningTokensEst: 100,
+          estimatedCostUsd: 0.005,
+          lastContextUsed: 4000,
+          contextLimit: 1_000_000,
+          pricingFallback: false,
+        },
+        {
+          model: 'claude-sonnet-4',
+          provider: 'Anthropic',
+          turns: 1,
+          inputTokens: 0,
+          outputTokens: 300,
+          cacheReadTokens: 0,
+          totalTokens: 300,
+          cacheHitRate: 0,
+          reasoningTokensEst: 20,
+          estimatedCostUsd: 0.005,
+          lastContextUsed: 0,
+          contextLimit: 200_000,
+          pricingFallback: false,
+        },
+      ],
+    };
+
+    const baseCtx: SessionViewContext = {
+      mode: 'side-pane',
+      lang: 'en',
+      sessions: [{ sessionId: 'sess-orch', title: 'Orchestrator Run' }],
+      selectedSessionId: 'sess-orch',
+      selectedModelFilter: '',
+      showAllSteps: false,
+      copiedFlag: false,
+      exportNotice: '',
+      expandedSteps: new Set(),
+      loadingSteps: new Set(),
+      messageDetails: new Map(),
+    };
+
+    const totalHtml = renderSessionDetailView(
+      { summary: baseSummary, messages: [] },
+      baseCtx
+    );
+    expect(totalHtml).toContain('id="btn-copy-id"');
+    expect(totalHtml).toContain('sess-orch');
+    expect(totalHtml).toContain('Messages');
+    expect(totalHtml).toContain('Total Tokens');
+    expect(totalHtml).toContain('Total Cost');
+    expect(totalHtml).toContain('Total Cache Rate');
+    expect(totalHtml).toContain('75.0%');
+    expect(totalHtml).toContain('Duration');
+    expect(totalHtml).toContain('5m');
+    expect(totalHtml).toContain('User Messages');
+    expect(totalHtml).toContain('Assistant Messages');
+    expect(totalHtml).toContain('Created');
+    expect(totalHtml).toContain('Last Active');
+    expect(totalHtml).toContain('cache rate is computed from total cache read over total input + cache');
+
+    expect(totalHtml).not.toContain('<span class="kv-cell-label">Provider</span>');
+    expect(totalHtml).not.toContain('<span class="kv-cell-label">Model</span>');
+    expect(totalHtml).not.toContain('<span class="kv-cell-label">Context Window</span>');
+    expect(totalHtml).not.toContain('<span class="kv-cell-label">Usage</span>');
+    expect(totalHtml).not.toContain('<span class="kv-cell-label">Input Tokens</span>');
+    expect(totalHtml).not.toContain('<span class="kv-cell-label">Output Tokens</span>');
+    expect(totalHtml).not.toContain('<span class="kv-cell-label">Reasoning Tokens (est.)</span>');
+
+    const modelTabHtml = renderSessionDetailView(
+      { summary: baseSummary, messages: [] },
+      { ...baseCtx, selectedModelFilter: 'claude-sonnet-4' }
+    );
+    expect(modelTabHtml).toContain('<span class="kv-cell-label">Provider</span>');
+    expect(modelTabHtml).toContain('<span class="kv-cell-label">Model</span>');
+    expect(modelTabHtml).toContain('<span class="kv-cell-label">Context Window</span>');
+    expect(modelTabHtml).toContain('<span class="kv-cell-label">Usage</span>');
+    expect(modelTabHtml).toContain('<span class="kv-cell-label">Input Tokens</span>');
+    expect(modelTabHtml).toContain('<span class="kv-cell-label">Output Tokens</span>');
+    expect(modelTabHtml).toContain('<span class="kv-cell-label">Reasoning Tokens (est.)</span>');
+
+    const singleModelHtml = renderSessionDetailView(
+      {
+        summary: {
+          ...baseSummary,
+          isOrchestrator: false,
+          modelBreakdown: [baseSummary.modelBreakdown[0]],
+        },
+        messages: [],
+      },
+      baseCtx
+    );
+    expect(singleModelHtml).toContain('<span class="kv-cell-label">Provider</span>');
+    expect(singleModelHtml).toContain('<span class="kv-cell-label">Context Window</span>');
+    expect(singleModelHtml).toContain('<span class="kv-cell-label">Reasoning Tokens (est.)</span>');
   });
 
   it('renders stats view with XSS escaping and model filtering', () => {
