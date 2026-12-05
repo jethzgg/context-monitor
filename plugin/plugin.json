@@ -1,0 +1,14 @@
+{
+  "name": "context-monitor",
+  "displayName": "Context Monitor",
+  "version": "1.0.0",
+  "description": "Live Antigravity context window, token usage, cache hit rate, cost estimation, and transcript inspector.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Check the current session context and token usage",
+    "Open the token statistics dashboard for the last 7 days"
+  ],
+  "category": "Developer Tools",
+  "keywords": ["context", "tokens", "monitor", "transcript", "cost", "cache"],
+  "license": "MIT"
+}
