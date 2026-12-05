@@ -2,6 +2,7 @@
   "name": "context-monitor",
   "version": "1.0.0",
   "description": "Antigravity MCP App plugin for monitoring context window, token usage, cache hit rate, and session transcripts.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build:ui": "vite build",
