@@ -1,7 +1,28 @@
 import type { ModelPricingRule } from '../shared/types.js';
 
+// shortcut: prices are maintainer-set, not linked to a vendor page; add the source URL per model when published.
 export const DEFAULT_MODEL_RULES: ModelPricingRule[] = [
-  // https://platform.claude.com/docs/en/models/opus-5-5/overview
+  {
+    pattern: 'gemini-4-neon',
+    contextLimit: 1_000_000,
+    inputPer1M: 3.0,
+    outputPer1M: 15.0,
+    cacheReadPer1M: 0.15,
+  },
+  {
+    pattern: 'gemini-4-carbon',
+    contextLimit: 1_000_000,
+    inputPer1M: 4.0,
+    outputPer1M: 20.0,
+    cacheReadPer1M: 0.2,
+  },
+  {
+    pattern: 'gemini-4-hydrogen',
+    contextLimit: 1_000_000,
+    inputPer1M: 1.5,
+    outputPer1M: 7.5,
+    cacheReadPer1M: 0.075,
+  },
   {
     pattern: 'claude-opus-5-5',
     contextLimit: 1_000_000,
@@ -10,215 +31,11 @@ export const DEFAULT_MODEL_RULES: ModelPricingRule[] = [
     cacheReadPer1M: 0.2,
   },
   {
-    pattern: 'gemini-4-flash',
+    pattern: 'claude-sonnet-5-5',
     contextLimit: 1_000_000,
-    inputPer1M: 0.15,
-    outputPer1M: 0.6,
-    cacheReadPer1M: 0.0375,
-  },
-  {
-    pattern: 'gemini-4',
-    contextLimit: 1_000_000,
-    inputPer1M: 1.25,
-    outputPer1M: 10.0,
-    cacheReadPer1M: 0.125,
-  },
-  {
-    pattern: 'gemini-3-flash',
-    contextLimit: 1_000_000,
-    inputPer1M: 0.15,
-    outputPer1M: 0.6,
-    cacheReadPer1M: 0.0375,
-  },
-  {
-    pattern: 'gemini-3',
-    contextLimit: 1_000_000,
-    inputPer1M: 1.25,
-    outputPer1M: 10.0,
-    cacheReadPer1M: 0.125,
-  },
-  {
-    pattern: 'gemini-2.5-pro',
-    contextLimit: 1_000_000,
-    inputPer1M: 1.25,
-    outputPer1M: 10.0,
-    cacheReadPer1M: 0.31,
-  },
-  {
-    pattern: 'gemini-2.5-flash',
-    contextLimit: 1_000_000,
-    inputPer1M: 0.15,
-    outputPer1M: 0.6,
-    cacheReadPer1M: 0.0375,
-  },
-  {
-    pattern: 'gemini-2.0',
-    contextLimit: 1_000_000,
-    inputPer1M: 0.1,
-    outputPer1M: 0.4,
-    cacheReadPer1M: 0.025,
-  },
-  {
-    pattern: 'claude-opus-4-6',
-    contextLimit: 200_000,
-    inputPer1M: 5.0,
-    outputPer1M: 25.0,
-    cacheReadPer1M: 0.5,
-  },
-  {
-    pattern: 'claude-opus-4-5',
-    contextLimit: 200_000,
-    inputPer1M: 5.0,
-    outputPer1M: 25.0,
-    cacheReadPer1M: 0.5,
-  },
-  {
-    pattern: 'claude-opus-4',
-    contextLimit: 200_000,
-    inputPer1M: 15.0,
-    outputPer1M: 75.0,
-    cacheReadPer1M: 1.5,
-  },
-  {
-    pattern: 'claude-sonnet-4',
-    contextLimit: 200_000,
-    inputPer1M: 3.0,
-    outputPer1M: 15.0,
-    cacheReadPer1M: 0.3,
-  },
-  {
-    pattern: 'claude-3-7-sonnet',
-    contextLimit: 200_000,
-    inputPer1M: 3.0,
-    outputPer1M: 15.0,
-    cacheReadPer1M: 0.3,
-  },
-  {
-    pattern: 'claude-3-5-sonnet',
-    contextLimit: 200_000,
-    inputPer1M: 3.0,
-    outputPer1M: 15.0,
-    cacheReadPer1M: 0.3,
-  },
-  {
-    pattern: 'claude-haiku-4-5',
-    contextLimit: 200_000,
-    inputPer1M: 1.0,
-    outputPer1M: 5.0,
-    cacheReadPer1M: 0.1,
-  },
-  {
-    pattern: 'claude-haiku-4',
-    contextLimit: 200_000,
-    inputPer1M: 0.8,
-    outputPer1M: 4.0,
-    cacheReadPer1M: 0.08,
-  },
-  {
-    pattern: 'claude-3-5-haiku',
-    contextLimit: 200_000,
-    inputPer1M: 0.8,
-    outputPer1M: 4.0,
-    cacheReadPer1M: 0.08,
-  },
-  // https://platform.openai.com/docs/models/gpt-5
-  {
-    pattern: 'gpt-5-mini',
-    contextLimit: 400_000,
-    inputPer1M: 0.25,
-    outputPer1M: 2.0,
-    cacheReadPer1M: 0.025,
-  },
-  {
-    pattern: 'gpt-5',
-    contextLimit: 400_000,
-    inputPer1M: 1.25,
-    outputPer1M: 10.0,
-    cacheReadPer1M: 0.125,
-  },
-  {
-    pattern: 'gpt-4.1-mini',
-    contextLimit: 1_047_576,
-    inputPer1M: 0.4,
-    outputPer1M: 1.6,
-    cacheReadPer1M: 0.1,
-  },
-  {
-    pattern: 'gpt-4.1-nano',
-    contextLimit: 1_047_576,
-    inputPer1M: 0.1,
-    outputPer1M: 0.4,
-    cacheReadPer1M: 0.025,
-  },
-  {
-    pattern: 'gpt-4.1',
-    contextLimit: 1_047_576,
     inputPer1M: 2.0,
-    outputPer1M: 8.0,
-    cacheReadPer1M: 0.5,
-  },
-  {
-    pattern: 'gpt-4o-mini',
-    contextLimit: 128_000,
-    inputPer1M: 0.15,
-    outputPer1M: 0.6,
-    cacheReadPer1M: 0.075,
-  },
-  {
-    pattern: 'gpt-4o',
-    contextLimit: 128_000,
-    inputPer1M: 2.5,
     outputPer1M: 10.0,
-    cacheReadPer1M: 1.25,
-  },
-  {
-    pattern: 'o1-mini',
-    contextLimit: 128_000,
-    inputPer1M: 1.1,
-    outputPer1M: 4.4,
-    cacheReadPer1M: 0.55,
-  },
-  {
-    pattern: 'o1-pro',
-    contextLimit: 200_000,
-    inputPer1M: 150.0,
-    outputPer1M: 600.0,
-    cacheReadPer1M: 75.0,
-  },
-  {
-    pattern: 'o1',
-    contextLimit: 200_000,
-    inputPer1M: 15.0,
-    outputPer1M: 60.0,
-    cacheReadPer1M: 7.5,
-  },
-  {
-    pattern: 'o3-pro',
-    contextLimit: 200_000,
-    inputPer1M: 20.0,
-    outputPer1M: 80.0,
-    cacheReadPer1M: 5.0,
-  },
-  {
-    pattern: 'o3-mini',
-    contextLimit: 200_000,
-    inputPer1M: 1.1,
-    outputPer1M: 4.4,
-    cacheReadPer1M: 0.55,
-  },
-  {
-    pattern: 'o3',
-    contextLimit: 200_000,
-    inputPer1M: 2.0,
-    outputPer1M: 8.0,
-    cacheReadPer1M: 0.5,
-  },
-  {
-    pattern: 'o4-mini',
-    contextLimit: 200_000,
-    inputPer1M: 1.1,
-    outputPer1M: 4.4,
-    cacheReadPer1M: 0.275,
+    cacheReadPer1M: 0.1,
   },
 ];
 
@@ -251,16 +68,6 @@ export function inferProvider(model: string): string {
 
 function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-const GPT5_BASE_PATTERN = /(^|[-_/:])gpt-5/;
-const GPT5_BASE_SUFFIX =
-  /^(?:-\d{4}-\d{2}-\d{2})?(?:-(?:minimal|low|medium|high|xhigh))?$/;
-
-function matchesBaseGpt5(model: string): boolean {
-  const match = GPT5_BASE_PATTERN.exec(model);
-  if (!match) return false;
-  return GPT5_BASE_SUFFIX.test(model.slice(match.index + match[0].length));
 }
 
 function buildPatternMatcher(patternLower: string): (model: string) => boolean {
@@ -298,13 +105,10 @@ export function matchesPattern(modelLower: string, patternLower: string): boolea
   return matcher(modelLower);
 }
 
-const COMPILED_DEFAULT_RULES = DEFAULT_MODEL_RULES.map((rule) => {
-  const patternLower = rule.pattern.toLowerCase();
-  if (patternLower === 'gpt-5') {
-    return { rule, matches: matchesBaseGpt5 };
-  }
-  return { rule, matches: buildPatternMatcher(patternLower) };
-});
+const COMPILED_DEFAULT_RULES = DEFAULT_MODEL_RULES.map((rule) => ({
+  rule,
+  matches: buildPatternMatcher(rule.pattern.toLowerCase()),
+}));
 
 export function resolveModelRule(
   model: string,

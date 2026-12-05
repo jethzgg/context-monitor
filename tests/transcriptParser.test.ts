@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readJsonlStreamBounded } from '../src/server/sessionExporter.js';
+import { FALLBACK_MODEL_RULE } from '../src/server/pricing.js';
 import { TranscriptParser } from '../src/server/transcriptParser.js';
 
 const tempDirs: string[] = [];
@@ -326,7 +327,7 @@ describe('TranscriptParser', () => {
     const parser = new TranscriptParser(brainDir);
     const customRules = [
       {
-        pattern: 'gemini-4',
+        pattern: 'gemini-4-neon',
         contextLimit: 500_000,
         inputPer1M: 10.0,
         outputPer1M: 0,
@@ -1042,7 +1043,7 @@ describe('TranscriptParser', () => {
     tempDirs.push(brainDir);
 
     const now = new Date(2026, 11, 3, 12, 0, 0);
-    // Multi-day orchestrator session: today uses claude-sonnet-4 (limit 200k), yesterday used gemini-4 (limit 1M, 500k context)
+    // Multi-day orchestrator session: today uses unlisted claude-sonnet-4 (fallback limit), yesterday used gemini-4-neon (limit 1M, 500k context)
     await createFixtureSession(brainDir, 'sess-window-ctx', [
       {
         step_index: 0,
@@ -1093,7 +1094,7 @@ describe('TranscriptParser', () => {
     const ctxSess = today.sessions.find((s) => s.sessionId === 'sess-window-ctx');
     expect(ctxSess?.model).toBe('claude-sonnet-4');
     expect(ctxSess?.contextUsedTokens).toBe(2000);
-    expect(ctxSess?.contextLimit).toBe(200_000);
+    expect(ctxSess?.contextLimit).toBe(FALLBACK_MODEL_RULE.contextLimit);
     expect(ctxSess?.contextPercent).toBeCloseTo(1.0, 4);
 
     const userOnlySess = today.sessions.find(
@@ -1156,7 +1157,7 @@ describe('TranscriptParser', () => {
     tempDirs.push(brainDir);
 
     const now = new Date(2026, 11, 3, 12, 0, 0);
-    // Earlier turn uses gemini-4 (high totalTokens, 1M limit), later turn switches to claude-sonnet-4 (low totalTokens, 200k limit)
+    // Earlier turn uses gemini-4-neon (high totalTokens, 1M limit), later turn switches to unlisted claude-sonnet-4 (low totalTokens, fallback limit)
     await createFixtureSession(brainDir, 'sess-orch-latest', [
       {
         step_index: 0,
@@ -1191,7 +1192,7 @@ describe('TranscriptParser', () => {
     expect(todaySess.model).toBe('claude-sonnet-4');
     expect(todaySess.provider).toBe('Anthropic');
     expect(todaySess.contextUsedTokens).toBe(4_000);
-    expect(todaySess.contextLimit).toBe(200_000);
+    expect(todaySess.contextLimit).toBe(FALLBACK_MODEL_RULE.contextLimit);
     expect(todaySess.contextPercent).toBeCloseTo(2.0, 4);
   });
 

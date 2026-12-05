@@ -174,7 +174,7 @@ describe('UI bindEvents', () => {
     globalThis.document = doc as unknown as Document;
 
     const deps = makeDeps();
-    deps.state.statsModelFilter = 'gemini-4';
+    deps.state.statsModelFilter = 'gemini-4-neon';
     bindEvents(deps);
 
     rangeBtn.dispatch('click');
@@ -308,7 +308,7 @@ describe('UI bindEvents', () => {
     const btnPause = doc.registerId(new MockElement({ id: 'btn-toggle-pause' }));
 
     const ruleRow = new MockElement();
-    ruleRow.setChild('.rule-pattern', new MockElement({ value: 'gemini-4' }));
+    ruleRow.setChild('.rule-pattern', new MockElement({ value: 'gemini-4-neon' }));
     ruleRow.setChild('.rule-limit', new MockElement({ value: '200000' }));
     ruleRow.setChild('.rule-in', new MockElement({ value: '1' }));
     ruleRow.setChild('.rule-out', new MockElement({ value: '2' }));

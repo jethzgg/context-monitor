@@ -250,7 +250,7 @@ describe('MCP server tools', () => {
         settings: {
           customModels: [
             {
-              pattern: 'gemini-4',
+              pattern: 'gemini-4-neon',
               contextLimit: 1_000_000,
               inputPer1M: -1,
               outputPer1M: 10,
@@ -268,7 +268,7 @@ describe('MCP server tools', () => {
         settings: {
           customModels: [
             {
-              pattern: 'gemini-4',
+              pattern: 'gemini-4-neon',
               contextLimit: 0,
               inputPer1M: 1,
               outputPer1M: 10,
@@ -286,7 +286,7 @@ describe('MCP server tools', () => {
         settings: {
           customModels: [
             {
-              pattern: 'gemini-4',
+              pattern: 'gemini-4-neon',
               contextLimit: 0.5,
               inputPer1M: 1,
               outputPer1M: 10,

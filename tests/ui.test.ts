@@ -56,7 +56,7 @@ describe('Settings modal', () => {
       'en',
       [
         {
-          pattern: 'gemini-2.5-flash',
+          pattern: 'gemini-4-hydrogen',
           contextLimit: 1_000_000,
           inputPer1M: 0.15,
           outputPer1M: 0.6,
@@ -111,14 +111,14 @@ describe('Settings modal', () => {
   it('clamps negative, invalid, and over-limit rule input values while preserving decimals', () => {
     expect(
       parseDraftRuleInput({
-        pattern: 'gemini-4',
+        pattern: 'gemini-4-neon',
         contextLimit: '-100',
         inputPer1M: '-5',
         outputPer1M: 'abc',
         cacheReadPer1M: '0.125',
       })
     ).toEqual({
-      pattern: 'gemini-4',
+      pattern: 'gemini-4-neon',
       contextLimit: 200_000,
       inputPer1M: 0,
       outputPer1M: 0,
@@ -352,7 +352,7 @@ describe('Session & Stats views', () => {
       },
       byModel: [
         {
-          model: 'gemini-4',
+          model: 'gemini-4-neon',
           provider: 'Google',
           sessions: 1,
           turns: 1,
@@ -382,7 +382,7 @@ describe('Session & Stats views', () => {
         {
           sessionId: 's1',
           title: '<b>Safe?</b>',
-          model: 'gemini-4',
+          model: 'gemini-4-neon',
           provider: 'Google',
           createdAt: '2026-12-03T10:00:00Z',
           lastActiveAt: '2026-12-03T10:00:00Z',
@@ -434,11 +434,11 @@ describe('Session & Stats views', () => {
       ],
     };
 
-    const html = renderStatsView(overview, 'en', '7d', 'gemini-4');
+    const html = renderStatsView(overview, 'en', '7d', 'gemini-4-neon');
     expect(html).not.toContain('<b>Safe?</b>');
     expect(html).toContain('&lt;b&gt;Safe?&lt;/b&gt;');
     expect(html).toContain('data-session-id="s1"');
-    expect(html).toContain('role="button" tabindex="0" data-model-row="gemini-4"');
+    expect(html).toContain('role="button" tabindex="0" data-model-row="gemini-4-neon"');
     expect(html).toContain('role="button" tabindex="0" data-session-id="s1"');
     expect(html).not.toContain('data-session-id="s2"');
     expect(html).not.toContain('class="pricing-fallback"');
@@ -509,7 +509,7 @@ describe('UI controller', () => {
     const state = createInitialState();
     state.selectedSessionId = 's1';
     state.statsRange = '7d';
-    state.statsModelFilter = 'gemini-4';
+    state.statsModelFilter = 'gemini-4-neon';
     state.lastServerKey = 'old-key';
 
     applyToolResult(state, {
@@ -528,7 +528,7 @@ describe('UI controller', () => {
 
   it('clears copiedFlag and exportNotice in resetSessionViewState', () => {
     const state = createInitialState();
-    state.selectedModelFilter = 'gemini-4';
+    state.selectedModelFilter = 'gemini-4-neon';
     state.copiedFlag = true;
     state.exportNotice = 'Exported';
     state.expandedSteps.add(1);
